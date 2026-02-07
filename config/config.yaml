@@ -1,0 +1,141 @@
+# 多资产监控Agent系统配置文件
+
+# 数据库配置
+database:
+  path: "portfolio.db"
+  backup_enabled: true
+  backup_interval: 86400  # 24小时
+
+# 监控资产配置
+assets:
+  stocks:
+    - symbol: "AAPL"
+      name: "Apple"
+      region: "US"
+      weight: 0.10
+    - symbol: "000001.SZ"
+      name: "平安银行"
+      region: "China"
+      weight: 0.10
+    - symbol: "0700.HK"
+      name: "腾讯控股"
+      region: "Hong Kong"
+      weight: 0.08
+    - symbol: "MSFT"
+      name: "微软"
+      region: "US"
+      weight: 0.10
+    - symbol: "SAP.DE"
+      name: "思爱普"
+      region: "Europe"
+      weight: 0.08
+
+  commodities:
+    - symbol: "GC=F"
+      name: "黄金期货"
+      weight: 0.15
+    - symbol: "SI=F"
+      name: "白银期货"
+      weight: 0.10
+
+  crypto:
+    - symbol: "BTC/USDT"
+      name: "比特币"
+      exchange: "binance"
+      weight: 0.15
+    - symbol: "ETH/USDT"
+      name: "以太坊"
+      exchange: "binance"
+      weight: 0.08
+
+  bonds:
+    - symbol: "^TNX"
+      name: "美国10年期国债收益率"
+      weight: 0.06
+
+# 波动率检测配置
+volatility:
+  volatility_window: 20          # 波动率计算窗口（天）
+  volatility_multiplier: 2.0     # 波动率倍数阈值
+  spike_threshold: 0.03          # 单次波幅阈值（3%）
+  alert_cooldown: 300            # 预警冷却时间（秒）
+  atr_period: 14                 # ATR计算周期
+
+# 组合优化配置
+optimization:
+  methods:
+    - max_sharpe
+    - min_variance
+    - risk_parity
+  rebalance_frequency: "daily"   # daily, weekly, monthly
+  rebalance_time: "00:00"        # 再平衡时间
+  risk_free_rate: 0.02           # 无风险利率
+
+# 数据采集配置
+data_collection:
+  stocks:
+    sources:
+      - yfinance
+      - tushare  # A股数据
+    update_interval: 60           # 秒
+    history_period: "1y"
+  
+  crypto:
+    sources:
+      - binance
+      - coinbase
+    update_interval: 30
+    timeframe: "1h"
+  
+  commodities:
+    sources:
+      - yfinance
+    update_interval: 60
+
+# 通知配置
+notifications:
+  telegram:
+    enabled: true
+    token: "YOUR_TELEGRAM_BOT_TOKEN"
+    chat_id: "YOUR_TELEGRAM_CHAT_ID"
+    threshold_level: "high"  # 只推送高级预警
+  
+  email:
+    enabled: false
+    sender: "your_email@gmail.com"
+    password: "your_app_password"
+    smtp_server: "smtp.gmail.com"
+    recipients:
+      - "recipient@example.com"
+    threshold_level: "critical"
+  
+  wechat:
+    enabled: false
+    webhook_url: "YOUR_WECHAT_WEBHOOK"
+    threshold_level: "high"
+
+# 监控和日志配置
+monitoring:
+  log_level: "INFO"
+  log_file: "logs/system.log"
+  log_retention_days: 30
+  performance_metrics_enabled: true
+  alert_history_enabled: true
+
+# Web Dashboard配置
+dashboard:
+  enabled: true
+  port: 8501
+  host: "0.0.0.0"
+  refresh_interval: 300          # 秒
+  theme: "dark"
+
+# API限流配置
+rate_limiting:
+  yfinance:
+    calls_per_minute: 60
+    calls_per_hour: 2000
+  binance:
+    calls_per_minute: 1200
+  tushare:
+    calls_per_minute: 600
